@@ -234,5 +234,5 @@ jobs:
             git push origin "$RELEASE_TAG"
           fi
           gh release view "$RELEASE_TAG" > /dev/null 2>&1 ||
-            gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes-file ".changes/$RELEASE_TAG.md"
+            gh release create "$RELEASE_TAG" --verify-tag --latest --title "$RELEASE_TAG" --notes-file ".changes/$RELEASE_TAG.md"
           gh release upload "$RELEASE_TAG" dist/packages/* --clobber

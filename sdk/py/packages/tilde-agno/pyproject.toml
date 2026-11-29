@@ -1,11 +1,11 @@
 [project]
 name = "trytilde-agno"
-version = "5.10.0"
+version = "0.0.1"
 description = "Tilde adapter for Agno: convert invocation history to Agno messages and channel tools to Agno functions"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = ["trytilde", "agno>=3,<4"]
+dependencies = ["trytilde<1", "agno>=3,<4"]
 
 # `tilde deploy` reads module-level agents' prompts (and skill folders) through this discoverer.
 [project.entry-points."tilde.discover"]

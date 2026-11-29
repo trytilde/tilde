@@ -6,13 +6,17 @@ versionExt: md
 versionFormat: '## {{.Version}} - {{.Time.Format "2006-01-02"}}'
 kindFormat: "### {{.Kind}}"
 changeFormat: "{{if .Body}}* {{.Body}}{{end}}"
+# No kind is ever `auto: major`: a major is only released by asking for one explicitly, for
+# example `task release:prepare -- major` (or the Create Release PR workflow's major bump).
+# Breaking kinds (Changed, Removed) bump the minor. At 1.0, also drop the Python adapters'
+# `trytilde<1` bound, which keeps them off the old 5.x releases.
 kinds:
   - label: Added
-    auto: major
+    auto: patch
   - label: Changed
-    auto: major
+    auto: minor
   - label: Removed
-    auto: major
+    auto: minor
 newlines:
   afterChangelogHeader: 1
   beforeChangelogVersion: 1

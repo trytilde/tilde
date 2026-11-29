@@ -4,7 +4,7 @@
 #   curl -fsSL https://trytilde.ai/install.sh | sh
 #
 # Environment:
-#   TILDE_VERSION      Release to install, e.g. 3.1.0. Defaults to the latest release.
+#   TILDE_VERSION      Release to install, e.g. 0.0.1. Defaults to the latest release.
 #   TILDE_INSTALL_DIR  Where to put the binary. Defaults to ~/.tilde/bin.
 #   TILDE_NO_MODIFY_PATH  Set to 1 to leave your shell profile alone.
 #

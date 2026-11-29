@@ -1,11 +1,11 @@
 [project]
 name = "trytilde-pydantic-ai"
-version = "5.10.0"
+version = "0.0.1"
 description = "Tilde adapter for Pydantic AI: typed context to model messages, channel tools to Pydantic AI tools"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = ["trytilde", "pydantic-ai-slim>=2,<3"]
+dependencies = ["trytilde<1", "pydantic-ai-slim>=2,<3"]
 
 # `tilde deploy` reads module-level agents' prompts (and skill folders) through this discoverer.
 [project.entry-points."tilde.discover"]
