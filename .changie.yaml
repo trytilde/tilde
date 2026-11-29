@@ -7,7 +7,8 @@ versionFormat: '## {{.Version}} - {{.Time.Format "2006-01-02"}}'
 kindFormat: "### {{.Kind}}"
 changeFormat: "{{if .Body}}* {{.Body}}{{end}}"
 # While Tilde is below 1.0, a breaking change (Changed) bumps the minor and everything else the
-# patch, so no fragment, blank or not, forces a major. Restore `auto: major` for Changed at 1.0.
+# patch, so no fragment, blank or not, forces a major. Restore `auto: major` for Changed at 1.0,
+# and drop the Python adapters' `trytilde<1` bound (it keeps them off the old 5.x releases).
 kinds:
   - label: Added
     auto: patch

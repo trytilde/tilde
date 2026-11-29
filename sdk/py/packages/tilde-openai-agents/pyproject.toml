@@ -5,7 +5,7 @@ description = "Tilde adapter for the OpenAI Agents SDK: typed history to Respons
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = ["trytilde", "openai-agents>=0.22,<1"]
+dependencies = ["trytilde<1", "openai-agents>=0.22,<1"]
 
 # `tilde deploy` reads module-level agents' instructions and skill folders through this.
 [project.entry-points."tilde.discover"]
