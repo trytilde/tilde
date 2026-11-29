@@ -6,16 +6,17 @@ versionExt: md
 versionFormat: '## {{.Version}} - {{.Time.Format "2006-01-02"}}'
 kindFormat: "### {{.Kind}}"
 changeFormat: "{{if .Body}}* {{.Body}}{{end}}"
-# While Tilde is below 1.0, a breaking change (Changed) bumps the minor and everything else the
-# patch, so no fragment, blank or not, forces a major. Restore `auto: major` for Changed at 1.0,
-# and drop the Python adapters' `trytilde<1` bound (it keeps them off the old 5.x releases).
+# No kind is ever `auto: major`: a major is only released by asking for one explicitly, for
+# example `task release:prepare -- major` (or the Create Release PR workflow's major bump).
+# Breaking kinds (Changed, Removed) bump the minor. At 1.0, also drop the Python adapters'
+# `trytilde<1` bound, which keeps them off the old 5.x releases.
 kinds:
   - label: Added
     auto: patch
   - label: Changed
     auto: minor
   - label: Removed
-    auto: patch
+    auto: minor
 newlines:
   afterChangelogHeader: 1
   beforeChangelogVersion: 1
