@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Release increment (auto follows the configured major-bump policy)
+        description: Release increment (auto follows the kinds' bumps in .changie.yaml)
         type: choice
         options: [patch, minor, major, auto]
         default: patch

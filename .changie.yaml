@@ -6,13 +6,15 @@ versionExt: md
 versionFormat: '## {{.Version}} - {{.Time.Format "2006-01-02"}}'
 kindFormat: "### {{.Kind}}"
 changeFormat: "{{if .Body}}* {{.Body}}{{end}}"
+# While Tilde is below 1.0, a breaking change (Changed) bumps the minor and everything else the
+# patch, so no fragment, blank or not, forces a major. Restore `auto: major` for Changed at 1.0.
 kinds:
   - label: Added
-    auto: major
+    auto: patch
   - label: Changed
-    auto: major
+    auto: minor
   - label: Removed
-    auto: major
+    auto: patch
 newlines:
   afterChangelogHeader: 1
   beforeChangelogVersion: 1
