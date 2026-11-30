@@ -82,9 +82,10 @@ impl Client {
         if let Some(key) = &self.key {
             request = request.bearer_auth(key);
         }
+        // `{:#}`: reqwest's own Display drops the cause (a reset, a timeout, TLS).
         let response = request.send().await.map_err(|e| Failure {
             status: 0,
-            message: e.to_string(),
+            message: format!("{:#}", anyhow::Error::from(e)),
         })?;
         let status = response.status().as_u16();
         let text = response.text().await.unwrap_or_default();
@@ -97,7 +98,13 @@ impl Client {
         let message = match value["message"].as_str() {
             Some(message) => message.to_string(),
             None if text.trim().is_empty() => "no detail".to_string(),
-            None => text.trim().chars().take(300).collect(),
+            None => {
+                let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                match text.char_indices().nth(300) {
+                    Some((cut, _)) => format!("{}…", &text[..cut]),
+                    None => text,
+                }
+            }
         };
         Err(Failure { status, message })
     }

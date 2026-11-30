@@ -44,7 +44,7 @@ pub async fn run(args: Doctor) -> Result<()> {
                 project.dir.display()
             )
         })
-        .map_err(|error| anyhow::anyhow!("{error}"));
+        .map_err(|error| anyhow::anyhow!("{error:#}"));
     healthy &= report("project", described);
 
     if let Ok(project) = &project {
@@ -52,7 +52,7 @@ pub async fn run(args: Doctor) -> Result<()> {
         let found = entry
             .as_ref()
             .map(|entry| entry.clone())
-            .map_err(|error| anyhow::anyhow!("{error}"));
+            .map_err(|error| anyhow::anyhow!("{error:#}"));
         healthy &= report("entry", found);
         if let Ok(entry) = entry {
             let read = discover::declarations(project, &entry, true, false)
