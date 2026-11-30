@@ -68,7 +68,8 @@ async fn main() {
         Command::Sandbox(args) => sandbox::run(args).await,
     };
     if let Err(error) = outcome {
-        eprintln!("tilde: {error}");
+        // `{:#}`: the whole chain, so a wrapped cause (a server's refusal) is never dropped.
+        eprintln!("tilde: {error:#}");
         std::process::exit(1);
     }
 }

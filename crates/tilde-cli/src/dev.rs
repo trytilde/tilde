@@ -102,7 +102,7 @@ pub async fn run(args: Dev) -> Result<()> {
                         "Allowed the {IDENTITY} identity on this agent's Tilde chat channel"
                     ),
                     Ok(false) => {}
-                    Err(error) => eprintln!("Could not allow the {IDENTITY} identity ({error})"),
+                    Err(error) => eprintln!("Could not allow the {IDENTITY} identity ({error:#})"),
                 }
                 let (bound, handle) =
                     chat::serve(client.gateway(), &agent_id, key, IDENTITY, args.chat).await?;
@@ -110,7 +110,7 @@ pub async fn run(args: Dev) -> Result<()> {
                 chat_server = Some(handle);
             }
             // Worth continuing without: the agent still runs and the UI still shows it.
-            Err(error) => eprintln!("Chat page unavailable ({error})"),
+            Err(error) => eprintln!("Chat page unavailable ({error:#})"),
         }
     }
     eprintln!("Agent page {}/agent/{agent_id}", client.gateway());
@@ -147,7 +147,7 @@ pub async fn run(args: Dev) -> Result<()> {
                 let next = match discover::declarations(&project, &entry, true, false).await {
                     Ok(next) => next,
                     Err(error) => {
-                        eprintln!("Change not applied: {error}");
+                        eprintln!("Change not applied: {error:#}");
                         continue;
                     }
                 };

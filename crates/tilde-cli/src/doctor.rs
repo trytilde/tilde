@@ -22,7 +22,7 @@ fn report(label: &str, outcome: Result<String>) -> bool {
         }
         Err(error) => {
             // Indent any continuation lines so a multi-line cause stays readable.
-            let detail = format!("{error}").replace('\n', "\n        ");
+            let detail = format!("{error:#}").replace('\n', "\n        ");
             println!("  FAIL  {label}: {detail}");
             false
         }
