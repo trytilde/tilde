@@ -82,16 +82,30 @@ impl Client {
         if let Some(key) = &self.key {
             request = request.bearer_auth(key);
         }
+        // `{:#}`: reqwest's own Display drops the cause (a reset, a timeout, TLS).
         let response = request.send().await.map_err(|e| Failure {
             status: 0,
-            message: e.to_string(),
+            message: format!("{:#}", anyhow::Error::from(e)),
         })?;
         let status = response.status().as_u16();
-        let value: Value = response.json().await.unwrap_or(Value::Null);
+        let text = response.text().await.unwrap_or_default();
+        let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         if status == 200 {
             return Ok(value);
         }
-        let message = value["message"].as_str().unwrap_or("no detail").to_string();
+        // A Connect error is JSON with a `message`; anything in front of Tilde (a proxy's 413 or
+        // 502) answers in plain text, which is kept, shortened, rather than dropped.
+        let message = match value["message"].as_str() {
+            Some(message) => message.to_string(),
+            None if text.trim().is_empty() => "no detail".to_string(),
+            None => {
+                let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                match text.char_indices().nth(300) {
+                    Some((cut, _)) => format!("{}…", &text[..cut]),
+                    None => text,
+                }
+            }
+        };
         Err(Failure { status, message })
     }
     async fn ok(&self, method: &str, body: Value) -> Result<Value> {
@@ -1185,7 +1199,11 @@ pub fn render(actions: &[Action], base: &str) -> String {
 mod tests {
     use super::*;
     use axum::{
-        Router, body::Bytes, extract::Path as Route, http::header, response::IntoResponse,
+        Router,
+        body::Bytes,
+        extract::Path as Route,
+        http::{StatusCode, header},
+        response::IntoResponse,
         routing::post,
     };
     use buffa::Message;
@@ -1307,6 +1325,9 @@ else { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, "export 
         fresh: bool,
         /// The declared connections the version marks optional.
         optional: &'static [&'static str],
+        /// Whether something in front of Tilde refuses CreateVersion in plain text, as a proxy
+        /// refuses a body over its limit.
+        upload_refused: bool,
     }
 
     impl Default for World {
@@ -1327,6 +1348,7 @@ else { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, "export 
                 shop_environments: json!([{"id": "e1", "name": "production"}, {"id": "e2", "name": "staging"}]),
                 fresh: false,
                 optional: &[],
+                upload_refused: false,
             }
         }
     }
@@ -1388,6 +1410,9 @@ else { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, "export 
                     let body: Value = serde_json::from_slice(&body).unwrap();
                     calls.lock().unwrap().push((method.clone(), body.clone()));
                     let env = body["environmentId"].as_str().unwrap_or_default().to_string();
+                    if method == "CreateVersion" && world.upload_refused {
+                        return (StatusCode::PAYLOAD_TOO_LARGE, "length limit exceeded").into_response();
+                    }
                     let answer = match method.as_str() {
                         "ListProjects" | "ListEnvironments" if world.fresh => json!({}),
                         "ListTeams" => json!({"teams": [{"id": "t1", "slug": "factory"}]}),
@@ -2319,6 +2344,34 @@ else { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, "export 
             error.contains("the rollout to production failed"),
             "{error}"
         );
+    }
+
+    /// A refused upload names its cause under the deploy's summary, even when what refused it
+    /// answered in plain text rather than as a Connect error.
+    #[tokio::test]
+    async fn a_refused_upload_names_its_cause() {
+        let repo = repository();
+        let (url, calls) = cloud(World {
+            upload_refused: true,
+            ..Default::default()
+        })
+        .await;
+        let a = args(url, repo.path());
+        let error = format!(
+            "{:#}",
+            crate::deploy::ontologies_first(&a, &declarations(true), true)
+                .await
+                .unwrap_err()
+        );
+        assert!(
+            error.contains("stopped at ontology shop; rollouts that completed: none"),
+            "{error}"
+        );
+        assert!(
+            error.contains("CreateVersion failed (413): length limit exceeded"),
+            "{error}"
+        );
+        assert_eq!(changes(&calls), ["CreateVersion"]);
     }
 
     /// A version that does not declare what the spec binds stops before any binding.

@@ -22,7 +22,7 @@ fn report(label: &str, outcome: Result<String>) -> bool {
         }
         Err(error) => {
             // Indent any continuation lines so a multi-line cause stays readable.
-            let detail = format!("{error}").replace('\n', "\n        ");
+            let detail = format!("{error:#}").replace('\n', "\n        ");
             println!("  FAIL  {label}: {detail}");
             false
         }
@@ -44,7 +44,7 @@ pub async fn run(args: Doctor) -> Result<()> {
                 project.dir.display()
             )
         })
-        .map_err(|error| anyhow::anyhow!("{error}"));
+        .map_err(|error| anyhow::anyhow!("{error:#}"));
     healthy &= report("project", described);
 
     if let Ok(project) = &project {
@@ -52,7 +52,7 @@ pub async fn run(args: Doctor) -> Result<()> {
         let found = entry
             .as_ref()
             .map(|entry| entry.clone())
-            .map_err(|error| anyhow::anyhow!("{error}"));
+            .map_err(|error| anyhow::anyhow!("{error:#}"));
         healthy &= report("entry", found);
         if let Ok(entry) = entry {
             let read = discover::declarations(project, &entry, true, false)

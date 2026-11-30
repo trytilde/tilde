@@ -103,7 +103,10 @@ async fn rpc(
         }
         Err(error) => (
             StatusCode::BAD_GATEWAY,
-            format!("Tilde chat ingress is unreachable: {error}"),
+            format!(
+                "Tilde chat ingress is unreachable: {:#}",
+                anyhow::Error::from(error)
+            ),
         )
             .into_response(),
     }

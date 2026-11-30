@@ -1,0 +1,3 @@
+kind: Added
+body: "Failed commands print their whole cause, not only its summary: a failed `tilde deploy` now says what Tilde answered (for example `CreateVersion failed (<status>): <message>`), including a plain-text refusal from a proxy in front of it."
+time: 2026-11-30T13:37:52.758401183+01:00
